@@ -189,7 +189,7 @@ const loginForm = (res, client, params, error) => {
     redirectUri: params.redirect_uri,
     status: error ? 401 : 200,
     body: `<h1>Connect to TimeTracker</h1>
-<p><strong>${escapeHtml(appName)}</strong> wants to view your employers and shifts and log, edit and delete shifts for you.</p>
+<p><strong>${escapeHtml(appName)}</strong> wants to view and manage your employers, pay rates and shifts for you.</p>
 ${error ? `<div class="error">${escapeHtml(error)}</div>` : ''}
 <form method="post" action="/oauth/authorize">${hidden}
 <label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required value="${escapeHtml(params.email || '')}">

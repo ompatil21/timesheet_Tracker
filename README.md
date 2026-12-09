@@ -27,7 +27,7 @@ See total hours worked and total earnings for the current week, last week, or th
 Add multiple employers, each with their own ordinary rate, casual loading percentage, supervisor rate, and weekend/holiday penalty rates. All earnings calculations use these rates automatically.
 
 ### Log Hours by Asking Claude
-Connect TimeTracker to Claude and just say *"log my shift at Delaware North today, 9 to 5:30 with a 30 minute break"*. Claude logs it with the right rates and tells you what you earned. You can also ask what you worked this fortnight, fix a wrong finish time, or delete a shift. See [Connect Claude](#connect-claude) below.
+Connect TimeTracker to Claude and just say *"log my shift at Delaware North today, 9 to 5:30 with a 30 minute break"*. Claude logs it with the right rates and tells you what you earned. You can also ask what you worked this fortnight, fix a wrong finish time, delete a shift, add a new employer, or say *"my Saturday rate went up to $42 from 1 December"*. See [Connect Claude](#connect-claude) below.
 
 ### Timesheet History
 Browse and manage every logged shift. Filter by period, edit entries, and delete mistakes.
@@ -106,6 +106,8 @@ The backend serves an [MCP](https://modelcontextprotocol.io) connector at `/mcp`
 | Tool | What it does |
 |---|---|
 | `list_employers` | Your employers, their rates, and today's date |
+| `add_employer` | Add an employer with its ordinary rate, casual loading, and optional supervisor, Saturday, Sunday and public holiday rates |
+| `update_employer` | Rename an employer or change or remove its rates. With `recalculate_from`, re-prices that employer's shifts from a date (e.g. a pay rise); otherwise shifts already logged keep their pay. |
 | `log_shift` | Log a shift from start/finish times (or total hours), break, public holiday and supervisor flags. Pay is calculated by the same code as the website. Refuses to double-log an overlapping shift unless told to. |
 | `list_shifts` | Shifts in a date range with total hours and pay (default: last 14 days) |
 | `update_shift` | Change any field of a shift; pay is recalculated |
