@@ -13,6 +13,9 @@ const payslipRoutes = require('./routes/payslipRoutes');
 const syncRoutes = require('./routes/syncRoutes');
 const { startSyncScheduler } = require('./jobs/syncScheduler');
 const { startKeepAlive } = require('./jobs/keepAlive');
+const { oauthRouter, requireMcpAuth } = require('./mcp/oauth');
+const { handleMcpRequest } = require('./mcp/server');
+const asyncHandler = require('./utils/asyncHandler');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -27,6 +30,19 @@ connectDB();
 
 // Middleware
 app.use(helmet());
+
+// Claude connector (MCP + OAuth). Mounted before the browser CORS allowlist:
+// Claude calls these from its own servers and apps, not from our frontend,
+// and they authenticate with OAuth bearer tokens rather than cookies.
+const mcpCors = cors({ origin: true, exposedHeaders: ['WWW-Authenticate', 'Mcp-Session-Id'] });
+app.use(['/.well-known', '/oauth', '/mcp'], mcpCors);
+app.use(oauthRouter);
+app.post('/mcp', express.json({ limit: '1mb' }), asyncHandler(requireMcpAuth), mongoSanitize(), asyncHandler(handleMcpRequest));
+// Stateless server: no SSE stream or sessions to resume or end.
+app.all('/mcp', (req, res) => {
+  res.set('Allow', 'POST').status(405).json({ error: 'Method not allowed' });
+});
+
 const allowedOrigins = [
   'http://localhost:3000',
   process.env.FRONTEND_URL

@@ -26,6 +26,9 @@ See total hours worked and total earnings for the current week, last week, or th
 ### Client Management
 Add multiple employers, each with their own ordinary rate, casual loading percentage, supervisor rate, and weekend/holiday penalty rates. All earnings calculations use these rates automatically.
 
+### Log Hours by Asking Claude
+Connect TimeTracker to Claude and just say *"log my shift at Delaware North today, 9 to 5:30 with a 30 minute break"*. Claude logs it with the right rates and tells you what you earned. You can also ask what you worked this fortnight, fix a wrong finish time, or delete a shift. See [Connect Claude](#connect-claude) below.
+
 ### Timesheet History
 Browse and manage every logged shift. Filter by period, edit entries, and delete mistakes.
 
@@ -88,6 +91,29 @@ node seed.js
 Demo credentials after seeding:
 - **Email:** `ompatilcodes@gmail.com`
 - **Password:** `Password@123`
+
+---
+
+## Connect Claude
+
+The backend serves an [MCP](https://modelcontextprotocol.io) connector at `/mcp`, protected by OAuth, so Claude can log shifts for you.
+
+**claude.ai (web, desktop and mobile apps):** Settings → Connectors → *Add custom connector*, and enter
+`https://timesheet-tracker-api.onrender.com/mcp`. Click *Connect*, sign in with your TimeTracker email and password, and press *Allow*. Then, in any chat: *"Log 9am–5:30pm at Delaware North yesterday, 30 min break."*
+
+**Claude Code:** `claude mcp add --transport http timetracker https://timesheet-tracker-api.onrender.com/mcp`, then run `/mcp` to sign in.
+
+| Tool | What it does |
+|---|---|
+| `list_employers` | Your employers, their rates, and today's date |
+| `log_shift` | Log a shift from start/finish times (or total hours), break, public holiday and supervisor flags. Pay is calculated by the same code as the website. Refuses to double-log an overlapping shift unless told to. |
+| `list_shifts` | Shifts in a date range with total hours and pay (default: last 14 days) |
+| `update_shift` | Change any field of a shift; pay is recalculated |
+| `delete_shift` | Delete a shift |
+
+How it works: `backend/src/mcp/oauth.js` is a small OAuth 2.1 server (dynamic client registration, PKCE, rotating refresh tokens; tokens stored hashed in MongoDB). `backend/src/mcp/server.js` defines the tools. Access tokens last 1 hour and refresh tokens 90 days. To sign Claude out, remove the connector in Claude.
+
+Settings: `APP_TIMEZONE` (default `Australia/Sydney`) decides what "today" means. `PUBLIC_API_URL` is only needed if the API is served from a custom domain; on Render, `RENDER_EXTERNAL_URL` is used automatically.
 
 ---
 
