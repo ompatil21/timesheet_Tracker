@@ -131,6 +131,17 @@ Settings: `APP_TIMEZONE` (default `Australia/Sydney`) decides what "today" means
 
 ---
 
+## Deployment
+
+Pushing to `main` deploys both parts automatically:
+
+| Part | Host | URL |
+|---|---|---|
+| Frontend | Vercel | https://timesheet-tracker-ten.vercel.app |
+| Backend API + Claude connector | Render | https://timesheet-tracker-api.onrender.com |
+
+---
+
 ## Architecture
 
 See [ARCHITECTURE.md](./ARCHITECTURE.md) for a detailed breakdown of the folder structure, MVC pattern, and security measures implemented across the stack.
