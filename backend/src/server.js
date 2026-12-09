@@ -20,7 +20,7 @@ const asyncHandler = require('./utils/asyncHandler');
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-// Production runs behind a platform load balancer (Render/Railway/etc.) —
+// Production runs behind a platform load balancer (Render) —
 // trust the first hop so req.ip and rate limiting see the real client IP.
 // Harmless locally (no proxy involved).
 app.set('trust proxy', 1);
